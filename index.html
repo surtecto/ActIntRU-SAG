@@ -812,6 +812,14 @@ tr.on th:first-child{color:var(--accent)}
 a.btn{text-decoration:none;display:inline-block}
 .picking #map{cursor:crosshair}
 .opbtn{margin-left:10px}
+.apo-art{display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line);padding-top:8px}
+.apo-cnt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;font-size:11.5px;font-weight:650;padding:1px 7px;border-radius:10px}
+.apo-op{margin:0;padding:8px 10px;border-left:3px solid var(--line);background:var(--surface-2);border-radius:0 6px 6px 0;display:flex;flex-direction:column;gap:4px}
+.apo-op p{font-family:var(--f-text);font-size:14px;line-height:1.5}
+.apo-resp{font-family:var(--f-ui)!important;font-size:13px!important;color:var(--muted)}
+.apo-resp b{color:var(--accent);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
+button:disabled{opacity:.6;cursor:wait}
 .q{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
 .q h4{margin:0;font-family:var(--f-text);font-weight:600;font-size:16px;line-height:1.35;text-wrap:balance}
 .q p{font-size:13px;color:var(--muted)}
@@ -986,13 +994,15 @@ a.btn{text-decoration:none;display:inline-block}
         <div style="display:flex;flex-direction:column;gap:8px">
           <h2>Aportes al proyecto</h2>
           <p class="lede">Dos formas de participar mientras el proyecto está en estudio: avisar de un establecimiento que no figura en el relevamiento, u opinar sobre un artículo.</p>
+          <p class="small">Cada aporte lo revisa la Dirección de Planeamiento y Obras Particulares. Los establecimientos validados se suman al mapa; las opiniones seleccionadas se publican bajo su artículo, con la respuesta de la Dirección. El nombre y el contacto nunca se publican.</p>
+          <div id="apoResumen"></div>
         </div>
         <div class="seg" id="apoSeg" style="grid-template-columns:1fr 1fr">
           <button type="button" data-v="est" aria-pressed="true"><b>Informar un establecimiento</b>que no aparece en el mapa</button>
           <button type="button" data-v="op" aria-pressed="false"><b>Opinar sobre un artículo</b>de acuerdo, con cambios o en contra</button>
         </div>
 
-        <form class="fm" id="fEst" novalidate>
+        <form class="fm" id="fEst" novalidate><input type="text" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
           <div class="step">
             <h3>1 · Ubicación</h3>
             <p class="small">Toque el botón y después marque el lugar en el mapa. Puede arrastrar el marcador para ajustarlo.</p>
@@ -1034,7 +1044,7 @@ a.btn{text-decoration:none;display:inline-block}
           <div id="eOut"></div>
         </form>
 
-        <form class="fm" id="fOp" novalidate hidden>
+        <form class="fm" id="fOp" novalidate hidden><input type="text" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
           <label class="fl" for="o-art">Artículo
             <select id="o-art"></select></label>
           <div id="o-prev" class="small" style="font-family:var(--f-text);font-size:13.5px;line-height:1.5;max-height:9em;overflow:auto;padding:8px 10px;border-radius:6px;background:var(--surface-2)"></div>
@@ -1308,6 +1318,7 @@ function renderLegend(){
   <div class="row ext"><span class="dash" style="color:var(--tA)"></span>1.000 m Área Urbana</div>
   <div class="row ext"><span class="dash" style="color:var(--tC)"></span>1.000 m Complementarias</div>
   <div class="row ext"><span class="dash" style="color:var(--tX)"></span>1.000 m Barrio Cerrado</div>
+  ${typeof nInformados!=='undefined'&&nInformados?`<div class="row"><span style="width:11px;height:11px;transform:rotate(45deg);border:1.5px solid var(--accent);background:var(--tR);flex:none;margin:0 2px"></span>Informado y validado (${nInformados})</div>`:''}
   ${fam}`;
 }
 renderLegend();
@@ -1396,7 +1407,7 @@ function artHtml(a,id,label){
   <div class="tx"><p>${a.x}</p>${a.l?`<ol type="${a.n===8?'a':'a'}">${a.l.map(i=>`<li>${i}</li>`).join('')}</ol>`:''}${a.x2?`<p style="margin-top:6px">${a.x2}</p>`:''}</div>
   ${a.s?`<p class="simple"><b>En simple</b>${a.s}</p>`:''}
   ${a.sim?`<div><button class="link" type="button" data-sim="1">Ver en el simulador</button></div>`:''}
-  ${a.map?`<div><button class="link" type="button" data-map="1">Ver en el mapa</button></div>`:''}<div><button class="btn ghost" type="button" data-op="${id}" style="padding:5px 10px;font-size:12.5px">Opinar sobre ${label==='ANEXO I'?'el Anexo I':'el Art. '+a.n+'º'}</button></div></article>`;
+  ${a.map?`<div><button class="link" type="button" data-map="1">Ver en el mapa</button></div>`:''} <div data-apo-art="${id}"></div><div><button class="btn ghost" type="button" data-op="${id}" style="padding:5px 10px;font-size:12.5px">Opinar sobre ${label==='ANEXO I'?'el Anexo I':'el Art. '+a.n+'º'}</button></div></article>`;
 }
 $('#arts').innerHTML=ARTS.map(a=>artHtml(a,'art'+a.n,`ARTÍCULO ${a.n}º`)).join('')+artHtml(ANEXO,'anexo','ANEXO I');
 $('#toc').innerHTML=ARTS.map(a=>`<button type="button" data-go="${a.n}" title="${a.t}">${a.n}º</button>`).join('')+`<button type="button" data-go="anexo">Anexo I</button>`;
@@ -1416,9 +1427,32 @@ function upd(){const n=REQS.filter(r=>reqState[r.k]).length;$('#reqBar').style.w
 renderReq();
 
 /* ---------- Aportes ---------- */
-/* Configuración de destino: cambiar aquí el correo o agregar un WhatsApp (solo números, con código de país, ej. 5492325000000) */
+/* ===== CONFIGURACIÓN DE APORTES =====
+   APORTES_URL: URL de la Aplicación web de Apps Script (termina en /exec). Con ella, los aportes
+   se guardan directo en la planilla y la web muestra lo validado. Vacía: se envían por correo.
+   DESTINO: correo de respaldo. WHATSAPP: opcional, solo números con código de país (ej. 5492325000000). */
+const APORTES_URL='';
 const DESTINO='surtectura@gmail.com';
 const WHATSAPP='';
+$$('.fm button[type=submit]').forEach(b=>b.textContent=APORTES_URL?'Enviar aporte':'Preparar envío');
+
+async function enviar(payload,outSel,subject,body,form){
+  if(!APORTES_URL){sendBox(outSel,subject,body);return}
+  const btn=form.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Enviando…';
+  try{
+    const r=await fetch(APORTES_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,web:form.querySelector('[name=web]').value})});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.error||'error');
+    $(outSel).innerHTML=`<div class="out" role="status"><b style="font-size:14px">Aporte recibido · Nº ${esc(j.numero||'')}</b>
+      <p class="small" style="color:var(--ink)">Gracias. Su aporte quedó registrado y será revisado por la Dirección de Planeamiento y Obras Particulares. Su nombre y contacto no se publican.</p></div>`;
+    form.reset();if(form.id==='fOp'){postura='';$$('#o-pos button').forEach(x=>x.setAttribute('aria-pressed','false'));prevArt()}
+    if(form.id==='fEst'&&report){map.removeLayer(report);report=null;reportLL=null;$('#pickInfo').innerHTML='';setPicking(false)}
+    $(outSel).scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(e){
+    sendBox(outSel,subject,body);
+    $(outSel).querySelector('.out').insertAdjacentHTML('afterbegin','<p class="err">No se pudo enviar automáticamente. Puede mandarlo por correo:</p>');
+  }finally{btn.disabled=false;btn.textContent='Enviar aporte'}
+}
 
 let apoMode=store.get('gi2-apo')||'est';
 function setApo(m){apoMode=m;store.set('gi2-apo',m);$$('#apoSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));$('#fEst').hidden=m!=='est';$('#fOp').hidden=m!=='op'}
@@ -1463,7 +1497,7 @@ function setReport(ll){
 $('#fEst').addEventListener('submit',ev=>{ev.preventDefault();
   const v=id=>$('#'+id).value.trim(),err=$('#eErr');
   const miss=[];if(!reportLL)miss.push('marque la ubicación en el mapa');if(!v('e-act'))miss.push('elija la actividad');if(!v('e-con'))miss.push('deje un teléfono o correo');
-  if(miss.length){err.hidden=false;err.textContent='Para preparar el envío: '+miss.join(', ')+'.';$('#eOut').innerHTML='';return}
+  if(miss.length){err.hidden=false;err.textContent='Para enviar: '+miss.join(', ')+'.';$('#eOut').innerHTML='';return}
   err.hidden=true;
   const r=report._r,T=TIPOS[r.tipo],lat=reportLL.lat.toFixed(6),lng=reportLL.lng.toFixed(6);
   const body=[`ESTABLECIMIENTO NO RELEVADO · Ordenanza Subsistencias GI2`,`Fecha: ${fecha()}`,``,
@@ -1471,7 +1505,8 @@ $('#fEst').addEventListener('submit',ev=>{ev.preventDefault();
    `Categoría orientativa (Art. 6º): ${r.tipo==='R'?'Conforme (fuera de anillos)':T.nombre+' · '+T.forma}`,`Zona COU: ${r.zona||'s/d'}`,``,
    `Actividad: ${v('e-act')}`,`Escala aproximada: ${v('e-esc')||'-'}`,`Funciona desde: ${v('e-anio')||'-'}`,`Situación actual: ${v('e-estado')}`,`Partida: ${v('e-part')||'-'}`,`Comentario: ${v('e-obs')||'-'}`,``,
    `Informa: ${v('e-nom')||'(sin nombre)'} · ${v('e-rol')}`,`Contacto: ${v('e-con')}`].join('\n');
-  sendBox('#eOut',`Establecimiento GI2 no relevado · ${v('e-act')} · ${lat}, ${lng}`,body);
+  enviar({tipo:'establecimiento',lat,lng,categoria:r.tipo==='R'?'Conforme':r.tipo,zona:r.zona||'',actividad:v('e-act'),escala:v('e-esc'),desde:v('e-anio'),situacion:v('e-estado'),partida:v('e-part'),comentario:v('e-obs'),nombre:v('e-nom'),rol:v('e-rol'),contacto:v('e-con')},
+    '#eOut',`Establecimiento GI2 no relevado · ${v('e-act')} · ${lat}, ${lng}`,body,$('#fEst'));
 });
 
 /* Opinión sobre un artículo */
@@ -1483,14 +1518,42 @@ $('#o-art').onchange=prevArt;prevArt();
 let postura='';
 $$('#o-pos button').forEach(b=>b.onclick=()=>{postura=b.dataset.v;$$('#o-pos button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $$('[data-op]').forEach(b=>b.onclick=()=>{$('#o-art').value=b.dataset.op;prevArt();setApo('op');selectTab('apo');setTimeout(()=>$('#o-txt').focus({preventScroll:true}),50)});
+/* Lo publicado desde la planilla */
+let informados=null;var nInformados=0;
+async function cargarPublico(){
+  if(!APORTES_URL)return;
+  try{
+    const j=await (await fetch(APORTES_URL)).json();if(!j.ok)return;
+    if(informados)map.removeLayer(informados);
+    informados=L.layerGroup((j.establecimientos||[]).filter(e=>isFinite(e.lat)&&isFinite(e.lng)).map(e=>{
+      const t=({A:'A',B:'B',C:'C'})[e.cat]||'R';
+      return L.marker([e.lat,e.lng],{title:'Informado '+e.n,icon:L.divIcon({className:'',html:`<div style="width:14px;height:14px;transform:rotate(45deg);background:${css('--t'+t)};border:2px solid ${css('--surface')};box-shadow:0 0 0 1.5px ${css('--accent')}"></div>`,iconSize:[14,14],iconAnchor:[7,7]})})
+        .bindPopup(`<div class="pp"><span class="t t${t}">${t==='R'?'Conforme':'Tipo '+t}</span><div style="font-weight:700">${esc(e.act)} <span class="mono" style="color:var(--muted);font-weight:400">${esc(e.n)}</span></div><p style="margin-top:6px;font-size:12.5px">Establecimiento informado por productores y validado por la Dirección. No figuraba en el relevamiento 2021.</p></div>`)})).addTo(map);
+    const nE=(j.establecimientos||[]).length;
+    nInformados=nE;renderLegend();
+    const P={'De acuerdo':'tC','De acuerdo con cambios':'tB','En desacuerdo':'tA'};
+    let tot=0;
+    $$('[data-apo-art]').forEach(box=>{
+      const k=box.dataset.apoArt,c=(j.conteo||{})[k],ops=(j.opiniones||[]).filter(o=>o.art===k);
+      const n=c?Object.values(c).reduce((s,x)=>s+x,0):0;tot+=n;
+      if(!n&&!ops.length){box.innerHTML='';return}
+      box.innerHTML=`<div class="apo-art"><div class="apo-cnt"><span class="small">${n} opinión${n===1?'':'es'} recibida${n===1?'':'s'}</span>${Object.entries(P).map(([p,cl])=>c&&c[p]?`<span class="chip ${cl}">${c[p]} ${p==='De acuerdo con cambios'?'con cambios':p.toLowerCase()}</span>`:'').join('')}</div>
+        ${ops.map(o=>`<blockquote class="apo-op"><span class="chip ${P[o.postura]||'tR'}">${esc(o.postura)}</span> <span class="small">${esc(o.rol||'')} · ${esc(o.fecha||'')} · ${esc(o.n)}</span><p>${esc(o.texto)}</p>${o.respuesta?`<p class="apo-resp"><b>Respuesta de la Dirección</b> ${esc(o.respuesta)}</p>`:''}</blockquote>`).join('')}</div>`;
+    });
+    $('#apoResumen').innerHTML=`<p class="small">Hasta ahora: <b>${tot}</b> opiniones recibidas y <b>${nE}</b> establecimientos informados validados. Las opiniones publicadas se leen debajo de cada artículo.</p>`;
+  }catch(e){}
+}
+cargarPublico();
+
 $('#fOp').addEventListener('submit',ev=>{ev.preventDefault();
   const v=id=>$('#'+id).value.trim(),err=$('#oErr');
   const miss=[];if(!postura)miss.push('elija su postura');if(!v('o-txt'))miss.push('escriba su opinión');
-  if(miss.length){err.hidden=false;err.textContent='Para preparar el envío: '+miss.join(' y ')+'.';$('#oOut').innerHTML='';return}
+  if(miss.length){err.hidden=false;err.textContent='Para enviar: '+miss.join(' y ')+'.';$('#oOut').innerHTML='';return}
   err.hidden=true;
   const o=OPTS.find(o=>o.id===v('o-art'));
   const body=[`OPINIÓN · Proyecto de Ordenanza Subsistencias GI2`,`Fecha: ${fecha()}`,``,`Sobre: ${o.label}`,`Postura: ${postura}`,``,v('o-txt'),``,`Nombre: ${v('o-nom')||'(sin nombre)'} · ${v('o-rol')}`,`Contacto: ${v('o-con')||'-'}`].join('\n');
-  sendBox('#oOut',`Opinión Ordenanza GI2 · ${o.label.split(' · ')[0]} · ${postura}`,body);
+  enviar({tipo:'opinion',articulo:o.id,articuloTitulo:o.label,postura,opinion:v('o-txt'),nombre:v('o-nom'),rol:v('o-rol'),contacto:v('o-con')},
+    '#oOut',`Opinión Ordenanza GI2 · ${o.label.split(' · ')[0]} · ${postura}`,body,$('#fOp'));
 });
 
 /* ---------- Pestañas y tema ---------- */
