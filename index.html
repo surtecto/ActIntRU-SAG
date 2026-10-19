@@ -1431,7 +1431,7 @@ renderReq();
    APORTES_URL: URL de la Aplicación web de Apps Script (termina en /exec). Con ella, los aportes
    se guardan directo en la planilla y la web muestra lo validado. Vacía: se envían por correo.
    DESTINO: correo de respaldo. WHATSAPP: opcional, solo números con código de país (ej. 5492325000000). */
-const APORTES_URL='';
+const APORTES_URL='https://script.google.com/macros/s/AKfycbwHcHCLGQT9ClpoiTe-ZBYhnYpu6SjgvdhP7qvXXBaknFnjAAqwI-JQAjBCUJF3XvY/exec';
 const DESTINO='surtectura@gmail.com';
 const WHATSAPP='';
 $$('.fm button[type=submit]').forEach(b=>b.textContent=APORTES_URL?'Enviar aporte':'Preparar envío');
